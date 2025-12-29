@@ -32,6 +32,9 @@ public:
     void drawLine();
     void drawCities(const QVector<CityInfo>& cityList);
     void clearScene();
+    QPair<QVector<CityInfo>, QVector<QVector<double>>> pair;
+    QVector<CityInfo> result_path;
+
 private slots:
     void on_generate_map_clicked(bool checked);
 
