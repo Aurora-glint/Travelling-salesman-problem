@@ -30,11 +30,12 @@ public:
     ~MainWindow();
     QGraphicsScene* m_scene;
     void drawLine();
-    void drawCities(const QVector<CityInfo>& cityList);
+    void drawCities(const QVector<CityInfo>& cityList);//绘制城市点
     void clearScene();
-    QPair<QVector<CityInfo>, QVector<QVector<double>>> pair;
-    QVector<CityInfo> result_path;
-
+    QPair<QVector<CityInfo>, QVector<QVector<double>>> pair;//生成的点和图
+    QVector<CityInfo> result_path;//最终路径
+    QVector<QGraphicsEllipseItem*> m_cityNodes;  // 管理城市节点生命周期
+    QVector<QGraphicsTextItem*> m_cityLabels;    // 管理编号文本生命周期
 private slots:
     void on_generate_map_clicked(bool checked);
 

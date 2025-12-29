@@ -82,9 +82,8 @@ void MainWindow::on_generate_map_clicked(bool checked)
         std::cout<<"已使用随机城市数："<< pointnum<<std::endl;
     }
     //TODO:生成随机点，并绘制
-    QPair<QVector<CityInfo>, QVector<QVector<double>>> Pair ;
-    Pair = generateRandomUndirectedGraphWithId(pointnum);
-    //drawCities(Pair.first);
+    pair = generateRandomUndirectedGraphWithId(pointnum);
+    drawCities(pair.first);
 }
 
 
@@ -100,7 +99,7 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
         node->setBrush(Qt::blue);    // 填充色：蓝色
         node->setPen(QPen(Qt::black));     // 边框色：黑色
         m_scene->addItem(node);      // 添加到场景
-        //m_cityNodes.append(node);    // 存入容器（便于后续清空）
+        m_cityNodes.append(node);    // 存入容器（便于后续清空）
 
         // 2. 创建城市编号文本（节点上方，黑色粗体）
         QGraphicsTextItem *label = new QGraphicsTextItem(QString::number(city.id));
@@ -113,9 +112,22 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
             city.pos.y() - 25  // 文本 y 偏移（节点上方 17px）
             );
         m_scene->addItem(label);      // 添加到场景
-        //m_cityLabels.append(label);    // 存入容器（便于后续清空）
+        m_cityLabels.append(label);    // 存入容器（便于后续清空）
     }
 }
-void MainWindow::clearScene(){
-    //
+
+
+// 修正：实现 clearScene，释放所有图形项内存（避免泄漏）
+void MainWindow::clearScene()
+{
+    // 1. 释放城市节点和文本的内存（必须先删除对象，再清空容器）
+    qDeleteAll(m_cityNodes);
+    qDeleteAll(m_cityLabels);
+    // 2. 清空容器（避免残留野指针）
+    m_cityNodes.clear();
+    m_cityLabels.clear();
+    // 3. 清空场景（移除所有图形项）
+    if (m_scene) {  // 增加空指针判断，避免崩溃
+        m_scene->clear();
+    }
 }
