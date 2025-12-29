@@ -17,6 +17,11 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+    void drawLine();
+private slots:
+
+    void on_generate_map_clicked(bool checked);
+
 private:
     Ui::MainWindow *ui;
 };
