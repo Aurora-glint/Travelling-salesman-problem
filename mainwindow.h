@@ -8,6 +8,10 @@
 #include <QRandomGenerator>
 #include <cmath>
 #include <iostream>
+#include <algorithm>
+#include <limits>
+#include <QMap>
+#include <QDebug>
 
 // 结构体：绑定城市编号与坐标（编号从1开始）
 struct CityInfo {
@@ -34,6 +38,9 @@ public:
     void clearScene();
     QPair<QVector<CityInfo>, QVector<QVector<double>>> pair;//生成的点和图
     QVector<CityInfo> result_path;//最终路径
+    QVector<CityInfo> solveTSPByDP(const QVector<CityInfo>& cities,
+                                      const QVector<QVector<double>>& distMatrix);
+
     QVector<QGraphicsEllipseItem*> m_cityNodes;  // 管理城市节点生命周期
     QVector<QGraphicsTextItem*> m_cityLabels;    // 管理编号文本生命周期
 private slots:

@@ -2,6 +2,9 @@
 #include "qgraphicsitem.h"
 #include "ui_mainwindow.h"
 #include "qgraphicsscene.h"
+#include <QElapsedTimer>
+#include <QDebug>
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -19,7 +22,6 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
-
     delete ui;
 }
 
@@ -69,19 +71,44 @@ QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraph
 
 void MainWindow::on_generate_map_clicked(bool checked)
 {
-    QRandomGenerator* rg =QRandomGenerator::global();
-    int pointnum = rg->bounded(5,50);
-    if(ui->lineEdit_pointnumber->text()!=""){
+    QRandomGenerator* rg = QRandomGenerator::global();
+    int pointnum = rg->bounded(5, 50);
+    if(ui->lineEdit_pointnumber->text() != ""){
         pointnum = ui->lineEdit_pointnumber->text().toInt();
-        std::cout<<pointnum<<std::endl;
-
+        std::cout << pointnum << std::endl;
     }
     else{
-        std::cout<<"已使用随机城市数："<< pointnum<<std::endl;
+        std::cout << "已使用随机城市数：" << pointnum << std::endl;
     }
-    //TODO:生成随机点，并绘制
+
+    // 生成随机点，并绘制
     pair = generateRandomUndirectedGraphWithId(pointnum);
+
+    // 绘制城市点
     drawCities(pair.first);
+
+    // 使用DP算法求解最短路径
+    if (pointnum <= 15) {  // 限制城市数量，避免DP算法过慢
+        result_path = solveTSPByDP(pair.first, pair.second);
+    } else {
+        qDebug() << "城市数量过多，跳过DP算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+
+    // 在文本框中显示城市坐标
+    QString pointsStr;
+    for (const auto& city : pair.first) {
+        pointsStr += QString("城市%1: (%2, %3)\n")
+                        .arg(city.id)
+                        .arg(city.pos.x(), 0, 'f', 1)
+                        .arg(city.pos.y(), 0, 'f', 1);
+    }
+    ui->textBrowser__points->setText(pointsStr);
 }
 
 
@@ -93,7 +120,7 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
     // 遍历所有城市，创建节点和编号
     for (const auto& city : cityList) {
         // 1. 创建城市圆形节点（半径 8px，蓝色填充，黑色边框）
-        QGraphicsEllipseItem *node = new QGraphicsEllipseItem(city.pos.x() - 8, city.pos.y() - 8, 10, 10);/* 椭圆左上角 x（圆心偏移半径）*/ /* 椭圆左上角 y（圆心偏移半径）*//* 椭圆宽高（16x16，半径 8）*/
+        QGraphicsEllipseItem *node = new QGraphicsEllipseItem(city.pos.x() - 8, city.pos.y() - 8, 16, 16);
         node->setBrush(Qt::blue);    // 填充色：蓝色
         node->setPen(QPen(Qt::black));     // 边框色：黑色
         m_scene->addItem(node);      // 添加到场景
@@ -114,6 +141,108 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
     }
 }
 
+// 动态规划算法求解TSP
+QVector<CityInfo> MainWindow::solveTSPByDP(const QVector<CityInfo>& cities,
+                                          const QVector<QVector<double>>& distMatrix)
+{
+    int n = cities.size();
+    if (n <= 1) return cities;
+
+    // 检查城市数量，DP算法适用于小规模问题（n <= 20）
+    if (n > 20) {
+        qDebug() << "警告：城市数量" << n << "过大，DP算法可能运行缓慢！";
+        // 可以在这里回退到启发式算法，这里先简单返回第一个城市
+        return QVector<CityInfo>() << cities.first();
+    }
+
+    QElapsedTimer timer;
+    timer.start();
+
+    // 状态数量：2^n
+    int stateSize = 1 << n;
+
+    // DP表：dp[mask][v] 表示从起点0出发，经过mask中的城市，最后到达v的最短路径长度
+    QVector<QVector<double>> dp(stateSize, QVector<double>(n, std::numeric_limits<double>::max()));
+    QVector<QVector<int>> parent(stateSize, QVector<int>(n, -1));
+
+    // 初始化：从起点0出发，只访问了起点自身，到达起点0的距离为0
+    dp[1][0] = 0;  // 状态1（二进制000...001）表示只访问了城市0
+
+    // 状态转移
+    for (int mask = 1; mask < stateSize; mask++) {
+        for (int v = 0; v < n; v++) {
+            // 如果当前状态不可达，跳过
+            if (dp[mask][v] == std::numeric_limits<double>::max()) continue;
+
+            // 尝试从v走到未访问的城市u
+            for (int u = 0; u < n; u++) {
+                // 检查城市u是否已经在mask中
+                if (mask & (1 << u)) continue;
+
+                int newMask = mask | (1 << u);
+                double newDist = dp[mask][v] + distMatrix[v][u];
+
+                if (newDist < dp[newMask][u]) {
+                    dp[newMask][u] = newDist;
+                    parent[newMask][u] = v;
+                }
+            }
+        }
+    }
+
+    // 找到最短哈密顿回路（最后回到起点0）
+    double minDist = std::numeric_limits<double>::max();
+    int lastCity = -1;
+    int finalMask = stateSize - 1;  // 所有城市都访问过了（111...111）
+
+    for (int v = 1; v < n; v++) {
+        double finalDist = dp[finalMask][v] + distMatrix[v][0];
+        if (finalDist < minDist) {
+            minDist = finalDist;
+            lastCity = v;
+        }
+    }
+
+    // 回溯构建路径
+    QVector<int> pathIndices;
+    int currentMask = finalMask;
+    int currentCity = lastCity;
+
+    // 反向回溯
+    while (currentCity != -1) {
+        pathIndices.prepend(currentCity);
+        int prevCity = parent[currentMask][currentCity];
+        currentMask = currentMask ^ (1 << currentCity);
+        currentCity = prevCity;
+    }
+
+    // 添加起点（城市0）
+    pathIndices.prepend(0);
+    // 为了形成回路，再添加一次起点
+    pathIndices.append(0);
+
+    // 转换为CityInfo路径
+    QVector<CityInfo> result;
+    for (int idx : pathIndices) {
+        result.append(cities[idx]);
+    }
+
+    qDebug() << "DP算法用时：" << timer.elapsed() << "ms";
+    qDebug() << "最短路径长度：" << minDist;
+    qDebug() << "路径节点数：" << result.size();
+
+    // 显示在UI上
+    ui->textBrowser_length->setText(QString::number(minDist, 'f', 2));
+    ui->textBrowser_time->setText(QString::number(timer.elapsed()) + " ms");
+
+    QString pathStr;
+    for (const auto& city : result) {
+        pathStr += QString::number(city.id) + " ";
+    }
+    ui->textBrowser_path->setText(pathStr);
+
+    return result;
+}
 
 // 修正：实现 clearScene，释放所有图形项内存（避免泄漏）
 void MainWindow::clearScene()
