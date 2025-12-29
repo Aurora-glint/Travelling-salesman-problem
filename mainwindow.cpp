@@ -7,10 +7,6 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
-}
-
-MainWindow::~MainWindow()
-{
     // 初始化绘图场景（绑定 UI 中的 QGraphicsView 控件）
     m_scene = new QGraphicsScene(this);
     // 设置场景范围（与 QGraphicsView 大小一致，避免超出显示）
@@ -19,8 +15,10 @@ MainWindow::~MainWindow()
     // 禁用滚动条（避免城市点靠近边缘时出现滚动条）
     ui->graphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     ui->graphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+}
 
-
+MainWindow::~MainWindow()
+{
 
     delete ui;
 }
@@ -95,7 +93,7 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
     // 遍历所有城市，创建节点和编号
     for (const auto& city : cityList) {
         // 1. 创建城市圆形节点（半径 8px，蓝色填充，黑色边框）
-        QGraphicsEllipseItem *node = new QGraphicsEllipseItem(city.pos.x() - 8, city.pos.y() - 8, 16, 1);/* 椭圆左上角 x（圆心偏移半径）*/ /* 椭圆左上角 y（圆心偏移半径）*//* 椭圆宽高（16x16，半径 8）*/
+        QGraphicsEllipseItem *node = new QGraphicsEllipseItem(city.pos.x() - 8, city.pos.y() - 8, 10, 10);/* 椭圆左上角 x（圆心偏移半径）*/ /* 椭圆左上角 y（圆心偏移半径）*//* 椭圆宽高（16x16，半径 8）*/
         node->setBrush(Qt::blue);    // 填充色：蓝色
         node->setPen(QPen(Qt::black));     // 边框色：黑色
         m_scene->addItem(node);      // 添加到场景
