@@ -33,7 +33,6 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
     QGraphicsScene* m_scene;
-    void drawLine();
     void drawCities(const QVector<CityInfo>& cityList);//绘制城市点
     void clearScene();
     QPair<QVector<CityInfo>, QVector<QVector<double>>> pair;//生成的点和图
@@ -43,6 +42,8 @@ public:
 
     QVector<QGraphicsEllipseItem*> m_cityNodes;  // 管理城市节点生命周期
     QVector<QGraphicsTextItem*> m_cityLabels;    // 管理编号文本生命周期
+    QVector<QGraphicsLineItem*> m_pathLines;  // 管理路径线段生命周期
+    void drawPath(const QVector<CityInfo>& path);  // 绘制路径
 private slots:
     void on_generate_map_clicked(bool checked);
 
