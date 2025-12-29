@@ -2,6 +2,10 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QVector>
+#include <QPointF>
+#include <QRandomGenerator>
+#include <cmath>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
