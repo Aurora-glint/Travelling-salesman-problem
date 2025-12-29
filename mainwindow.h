@@ -47,6 +47,8 @@ private slots:
     void on_generate_map_clicked(bool checked);
 
 
+    void on_search_button1_clicked(bool checked);
+
 private:
     Ui::MainWindow *ui;
 };

@@ -95,7 +95,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string>动态规划算法</string>
        </property>
       </widget>
      </item>

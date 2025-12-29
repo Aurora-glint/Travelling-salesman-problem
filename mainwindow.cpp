@@ -87,28 +87,7 @@ void MainWindow::on_generate_map_clicked(bool checked)
     // 绘制城市点
     drawCities(pair.first);
 
-    // 使用DP算法求解最短路径
-    if (pointnum <= 15) {  // 限制城市数量，避免DP算法过慢
-        result_path = solveTSPByDP(pair.first, pair.second);
-    } else {
-        qDebug() << "城市数量过多，跳过DP算法计算";
-        // 清空结果路径
-        result_path.clear();
-        // 清空UI显示
-        ui->textBrowser_length->clear();
-        ui->textBrowser_time->clear();
-        ui->textBrowser_path->clear();
-    }
 
-    // 在文本框中显示城市坐标
-    QString pointsStr;
-    for (const auto& city : pair.first) {
-        pointsStr += QString("城市%1: (%2, %3)\n")
-                        .arg(city.id)
-                        .arg(city.pos.x(), 0, 'f', 1)
-                        .arg(city.pos.y(), 0, 'f', 1);
-    }
-    ui->textBrowser__points->setText(pointsStr);
 }
 
 
@@ -258,3 +237,35 @@ void MainWindow::clearScene()
         m_scene->clear();
     }
 }
+
+void MainWindow::on_search_button1_clicked(bool checked)
+{
+
+    solveTSPByDP(pair.first,pair.second);
+    // 使用DP算法求解最短路径
+    if (pair.first.size() <= 15) {  // 限制城市数量，避免DP算法过慢
+        result_path = solveTSPByDP(pair.first, pair.second);
+    } else {
+        qDebug() << "城市数量过多，跳过DP算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+
+    // 在文本框中显示城市坐标
+    QString pointsStr;
+    for (const auto& city : pair.first) {
+        pointsStr += QString("城市%1: (%2, %3)\n")
+                         .arg(city.id)
+                         .arg(city.pos.x(), 0, 'f', 1)
+                         .arg(city.pos.y(), 0, 'f', 1);
+    }
+    ui->textBrowser__points->setText(pointsStr);
+    for(auto i :result_path){
+        std::cout<<"id: "<<i.id<<" "<<"Point("<<i.pos.x()<<","<<i.pos.y()<<")"<<std::endl;
+    }
+}
+
