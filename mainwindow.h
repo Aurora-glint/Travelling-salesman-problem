@@ -6,6 +6,7 @@
 #include <QPointF>
 #include <QRandomGenerator>
 #include <cmath>
+#include <iostream>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
