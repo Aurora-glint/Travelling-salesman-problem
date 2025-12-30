@@ -12,7 +12,7 @@
 #include <limits>
 #include <QMap>
 #include <QDebug>
-
+#include <QTimer>
 // 结构体：绑定城市编号与坐标（编号从1开始）
 struct CityInfo {
     int id;         // 城市编号（1,2,3,...）

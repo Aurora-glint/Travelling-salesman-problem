@@ -74,8 +74,9 @@ void MainWindow::on_generate_map_clicked(bool checked)
 
     QRandomGenerator* rg =QRandomGenerator::global();
     int pointnum = rg->bounded(5,50);
-    if(ui->lineEdit_pointnumber->text()!= nullptr){
-        ui->lineEdit_pointnumber->text().toInt();
+    if(ui->lineEdit_pointnumber->text()!= ""){
+        pointnum = ui->lineEdit_pointnumber->text().toInt();
+        std::cout << "已使用固定城市数：" << pointnum << std::endl;
     }
     else{
         std::cout << "已使用随机城市数：" << pointnum << std::endl;
@@ -205,14 +206,13 @@ QVector<CityInfo> MainWindow::solveTSPByDP(const QVector<CityInfo>& cities,
     for (int idx : pathIndices) {
         result.append(cities[idx]);
     }
-
-    qDebug() << "DP算法用时：" << timer.elapsed() << "ms";
-    qDebug() << "最短路径长度：" << minDist;
-    qDebug() << "路径节点数：" << result.size();
-
     // 显示在UI上
     ui->textBrowser_length->setText(QString::number(minDist, 'f', 2));
     ui->textBrowser_time->setText(QString::number(timer.elapsed()) + " ms");
+    //测试用输出
+    qDebug() << "DP算法用时：" << timer.elapsed() << "ms";
+    qDebug() << "最短路径长度：" << minDist;
+    qDebug() << "路径节点数：" << result.size();
 
     QString pathStr;
     for (const auto& city : result) {
@@ -300,6 +300,10 @@ void MainWindow::drawPath(const QVector<CityInfo>& path)
         // 添加到场景并管理生命周期
         m_scene->addItem(line);
         m_pathLines.append(line);
+        // 停顿 0.5 秒（500 毫秒），不阻塞 UI，且当前绘图内容实时显示
+        QEventLoop loop;  // 局部事件循环
+        QTimer::singleShot(500, &loop, &QEventLoop::quit);  // 延时后退出循环
+        loop.exec();  // 执行循环，期间处理 UI 刷新事件
     }
 }
 
