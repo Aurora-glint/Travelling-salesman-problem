@@ -71,18 +71,11 @@ QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraph
 
 void MainWindow::on_generate_map_clicked(bool checked)
 {
-<<<<<<< Updated upstream
-    QRandomGenerator* rg = QRandomGenerator::global();
-    int pointnum = rg->bounded(5, 50);
-    if(ui->lineEdit_pointnumber->text() != ""){
-        pointnum = ui->lineEdit_pointnumber->text().toInt();
-        std::cout << pointnum << std::endl;
-=======
+
     QRandomGenerator* rg =QRandomGenerator::global();
     int pointnum = rg->bounded(5,50);
     if(ui->lineEdit_pointnumber->text()!= nullptr){
         ui->lineEdit_pointnumber->text().toInt();
->>>>>>> Stashed changes
     }
     else{
         std::cout << "已使用随机城市数：" << pointnum << std::endl;
@@ -230,28 +223,31 @@ QVector<CityInfo> MainWindow::solveTSPByDP(const QVector<CityInfo>& cities,
     return result;
 }
 
-// 修正：实现 clearScene，释放所有图形项内存（避免泄漏）
+// 实现 clearScene，释放所有图形项内存（避免泄漏）
+
 void MainWindow::clearScene()
 {
-    // 1. 释放城市节点和文本的内存（必须先删除对象，再清空容器）
+    // 1. 释放所有图形项内存
     qDeleteAll(m_cityNodes);
     qDeleteAll(m_cityLabels);
-    // 2. 清空容器（避免残留野指针）
+    qDeleteAll(m_pathLines);  // 清除路径线段
+
+    // 2. 清空容器
     m_cityNodes.clear();
     m_cityLabels.clear();
-    // 3. 清空场景（移除所有图形项）
-    if (m_scene) {  // 增加空指针判断，避免崩溃
+    m_pathLines.clear();  // 清空路径容器
+
+    // 3. 清空场景
+    if (m_scene) {
         m_scene->clear();
     }
 }
-
 void MainWindow::on_search_button1_clicked(bool checked)
 {
-
-    solveTSPByDP(pair.first,pair.second);
     // 使用DP算法求解最短路径
     if (pair.first.size() <= 15) {  // 限制城市数量，避免DP算法过慢
         result_path = solveTSPByDP(pair.first, pair.second);
+        drawPath(result_path);
     } else {
         qDebug() << "城市数量过多，跳过DP算法计算";
         // 清空结果路径
@@ -275,3 +271,35 @@ void MainWindow::on_search_button1_clicked(bool checked)
         std::cout<<"id: "<<i.id<<" "<<"Point("<<i.pos.x()<<","<<i.pos.y()<<")"<<std::endl;
     }
 }
+
+// 绘制最短路径
+void MainWindow::drawPath(const QVector<CityInfo>& path)
+{
+    // 清除之前的路径（如果有）
+    qDeleteAll(m_pathLines);
+    m_pathLines.clear();
+
+    // 路径至少需要2个点才能绘制线段
+    if (path.size() < 2) return;
+
+    // 遍历路径中的连续点，绘制线段
+    for (int i = 0; i < path.size() - 1; ++i) {
+        const CityInfo& from = path[i];
+        const CityInfo& to = path[i + 1];
+
+        // 创建线段（使用城市中心坐标）
+        QGraphicsLineItem* line = new QGraphicsLineItem(
+            from.pos.x(), from.pos.y(),
+            to.pos.x(), to.pos.y()
+            );
+
+        // 设置线段样式（红色粗线，便于区分）
+        QPen pen(Qt::red, 2, Qt::SolidLine);
+        line->setPen(pen);
+
+        // 添加到场景并管理生命周期
+        m_scene->addItem(line);
+        m_pathLines.append(line);
+    }
+}
+
