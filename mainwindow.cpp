@@ -2,13 +2,8 @@
 #include "qgraphicsitem.h"
 #include "ui_mainwindow.h"
 #include "qgraphicsscene.h"
-#include <QElapsedTimer>
-#include <QDebug>
-#include <algorithm>
-#include <cmath>
-#include <cstdlib>
-#include <ctime>
-#include <map>
+
+
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
