@@ -71,11 +71,18 @@ QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraph
 
 void MainWindow::on_generate_map_clicked(bool checked)
 {
+<<<<<<< Updated upstream
     QRandomGenerator* rg = QRandomGenerator::global();
     int pointnum = rg->bounded(5, 50);
     if(ui->lineEdit_pointnumber->text() != ""){
         pointnum = ui->lineEdit_pointnumber->text().toInt();
         std::cout << pointnum << std::endl;
+=======
+    QRandomGenerator* rg =QRandomGenerator::global();
+    int pointnum = rg->bounded(5,50);
+    if(ui->lineEdit_pointnumber->text()!= nullptr){
+        ui->lineEdit_pointnumber->text().toInt();
+>>>>>>> Stashed changes
     }
     else{
         std::cout << "已使用随机城市数：" << pointnum << std::endl;
@@ -188,7 +195,7 @@ QVector<CityInfo> MainWindow::solveTSPByDP(const QVector<CityInfo>& cities,
     int currentCity = lastCity;
 
     // 反向回溯
-    while (currentCity != -1) {
+    while (currentCity != 0) {
         pathIndices.prepend(currentCity);
         int prevCity = parent[currentMask][currentCity];
         currentMask = currentMask ^ (1 << currentCity);
@@ -268,4 +275,3 @@ void MainWindow::on_search_button1_clicked(bool checked)
         std::cout<<"id: "<<i.id<<" "<<"Point("<<i.pos.x()<<","<<i.pos.y()<<")"<<std::endl;
     }
 }
-
