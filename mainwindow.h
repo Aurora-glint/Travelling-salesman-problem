@@ -12,6 +12,9 @@
 #include <limits>
 #include <QMap>
 #include <QDebug>
+#include <cstdlib>
+#include <ctime>
+#include <map>
 
 // 结构体：绑定城市编号与坐标（编号从1开始）
 struct CityInfo {
@@ -39,7 +42,25 @@ public:
     QVector<CityInfo> result_path;//最终路径
     QVector<CityInfo> solveTSPByDP(const QVector<CityInfo>& cities,
                                       const QVector<QVector<double>>& distMatrix);
+     // 蚁群算法
+     QVector<CityInfo> solveTSPByACO(const QVector<CityInfo>& cities,
+                                        const QVector<QVector<double>>& distMatrix);
 
+        // Christofides算法（近似算法）
+        QVector<CityInfo> solveTSPByChristofides(const QVector<CityInfo>& cities,
+                                                 const QVector<QVector<double>>& distMatrix);
+
+        // 禁忌搜索算法
+        QVector<CityInfo> solveTSPByTabuSearch(const QVector<CityInfo>& cities,
+                                               const QVector<QVector<double>>& distMatrix);
+
+        // 模拟退火算法
+        QVector<CityInfo> solveTSPBySimulatedAnnealing(const QVector<CityInfo>& cities,
+                                                       const QVector<QVector<double>>& distMatrix);
+
+        // 遗传算法
+        QVector<CityInfo> solveTSPByGeneticAlgorithm(const QVector<CityInfo>& cities,
+                                                     const QVector<QVector<double>>& distMatrix);
     QVector<QGraphicsEllipseItem*> m_cityNodes;  // 管理城市节点生命周期
     QVector<QGraphicsTextItem*> m_cityLabels;    // 管理编号文本生命周期
     QVector<QGraphicsLineItem*> m_pathLines;  // 管理路径线段生命周期
