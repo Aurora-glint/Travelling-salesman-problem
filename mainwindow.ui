@@ -70,7 +70,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string>蚁群算法</string>
        </property>
       </widget>
      </item>
@@ -120,7 +120,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string>Christofides算法</string>
        </property>
       </widget>
      </item>
@@ -145,7 +145,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string>禁忌搜索算法</string>
        </property>
       </widget>
      </item>
@@ -170,7 +170,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string>模拟退火算法</string>
        </property>
       </widget>
      </item>
@@ -195,7 +195,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string/>
        </property>
       </widget>
      </item>
@@ -220,7 +220,7 @@
         </size>
        </property>
        <property name="text">
-        <string>搜索算法</string>
+        <string>遗传算法</string>
        </property>
       </widget>
      </item>

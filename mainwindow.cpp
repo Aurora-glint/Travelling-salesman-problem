@@ -88,7 +88,18 @@ void MainWindow::on_generate_map_clicked(bool checked)
     // 绘制城市点
     drawCities(pair.first);
 
-
+    // 在文本框中显示城市坐标
+    QString pointsStr;
+    for (const auto& city : pair.first) {
+        pointsStr += QString("城市%1: (%2, %3)\n")
+                         .arg(city.id)
+                         .arg(city.pos.x(), 0, 'f', 1)
+                         .arg(city.pos.y(), 0, 'f', 1);
+    }
+    ui->textBrowser__points->setText(pointsStr);
+    for(auto i :result_path){
+        std::cout<<"id: "<<i.id<<" "<<"Point("<<i.pos.x()<<","<<i.pos.y()<<")"<<std::endl;
+    }
 }
 
 
@@ -1034,35 +1045,7 @@ void MainWindow::clearScene()
         m_scene->clear();
     }
 }
-void MainWindow::on_search_button1_clicked(bool checked)
-{
-    // 使用DP算法求解最短路径
-    if (pair.first.size() <= 15) {  // 限制城市数量，避免DP算法过慢
-        result_path = solveTSPByDP(pair.first, pair.second);
-        drawPath(result_path);
-    } else {
-        qDebug() << "城市数量过多，跳过DP算法计算";
-        // 清空结果路径
-        result_path.clear();
-        // 清空UI显示
-        ui->textBrowser_length->clear();
-        ui->textBrowser_time->clear();
-        ui->textBrowser_path->clear();
-    }
 
-    // 在文本框中显示城市坐标
-    QString pointsStr;
-    for (const auto& city : pair.first) {
-        pointsStr += QString("城市%1: (%2, %3)\n")
-                         .arg(city.id)
-                         .arg(city.pos.x(), 0, 'f', 1)
-                         .arg(city.pos.y(), 0, 'f', 1);
-    }
-    ui->textBrowser__points->setText(pointsStr);
-    for(auto i :result_path){
-        std::cout<<"id: "<<i.id<<" "<<"Point("<<i.pos.x()<<","<<i.pos.y()<<")"<<std::endl;
-    }
-}
 
 // 绘制最短路径
 void MainWindow::drawPath(const QVector<CityInfo>& path)
@@ -1092,10 +1075,136 @@ void MainWindow::drawPath(const QVector<CityInfo>& path)
         // 添加到场景并管理生命周期
         m_scene->addItem(line);
         m_pathLines.append(line);
-        // 停顿 0.5 秒（500 毫秒），不阻塞 UI，且当前绘图内容实时显示
+        // 停顿 ，不阻塞 UI，且当前绘图内容实时显示
         QEventLoop loop;  // 局部事件循环
-        QTimer::singleShot(500, &loop, &QEventLoop::quit);  // 延时后退出循环
+        QTimer::singleShot(200, &loop, &QEventLoop::quit);  // 延时后退出循环
         loop.exec();  // 执行循环，期间处理 UI 刷新事件
     }
 }
 
+
+void MainWindow::on_search_button1_clicked(bool checked)
+{
+    // 使用DP算法求解最短路径
+    if (pair.first.size() <= 15) {  // 限制城市数量，避免DP算法过慢
+        result_path = solveTSPByDP(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过DP算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+
+void MainWindow::on_search_button2_clicked(bool checked)
+{
+    // 使用蚁群算法求解最短路径
+    if (pair.first.size() <= 55) {  // 限制城市数量
+        result_path = solveTSPByACO(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过蚁群算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+
+
+
+void MainWindow::on_search_button3_clicked(bool checked)
+{
+    // 使用Christofides算法求解最短路径
+    if (pair.first.size() <= 45) {  // 限制城市数量
+        result_path = solveTSPByChristofides(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+
+
+void MainWindow::on_search_button4_clicked(bool checked)
+{
+    // 使用TabuSearch算法求解最短路径
+    if (pair.first.size() <= 15) {  // 限制城市数量
+        result_path = solveTSPByTabuSearch(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+
+
+void MainWindow::on_search_button5_clicked()
+{
+    // 使用SimulatedAnnealing算法求解最短路径
+    if (pair.first.size() <= 15) {  // 限制城市数量
+        result_path = solveTSPBySimulatedAnnealing(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+
+
+void MainWindow::on_search_button6_clicked(bool checked)
+{
+    // 使用遗传算法求解最短路径
+    if (pair.first.size() <= 15) {  // 限制城市数量
+        result_path = solveTSPByGeneticAlgorithm(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+
+/*
+void MainWindow::on_search_button7_clicked(bool checked)
+{
+    // 使用  算法求解最短路径
+    if (pair.first.size() <= 15) {  // 限制城市数量
+        //result_path = solveTSPByDP(pair.first, pair.second);
+        drawPath(result_path);
+    } else {
+        qDebug() << "城市数量过多，跳过算法计算";
+        // 清空结果路径
+        result_path.clear();
+        // 清空UI显示
+        ui->textBrowser_length->clear();
+        ui->textBrowser_time->clear();
+        ui->textBrowser_path->clear();
+    }
+}
+*/
