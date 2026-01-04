@@ -83,6 +83,8 @@ private slots:
 
     //void on_search_button7_clicked(bool checked);
 
+    void on_delete_button_clicked(bool checked);
+
 private:
     Ui::MainWindow *ui;
 };

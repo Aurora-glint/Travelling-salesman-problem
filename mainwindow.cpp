@@ -1190,21 +1190,22 @@ void MainWindow::on_search_button6_clicked(bool checked)
     }
 }
 
-/*
-void MainWindow::on_search_button7_clicked(bool checked)
+void MainWindow::on_delete_button_clicked(bool checked)
 {
-    // 使用  算法求解最短路径
-    if (pair.first.size() <= 15) {  // 限制城市数量
-        //result_path = solveTSPByDP(pair.first, pair.second);
-        drawPath(result_path);
-    } else {
-        qDebug() << "城市数量过多，跳过算法计算";
-        // 清空结果路径
-        result_path.clear();
-        // 清空UI显示
-        ui->textBrowser_length->clear();
-        ui->textBrowser_time->clear();
-        ui->textBrowser_path->clear();
-    }
+    // 绘制前清空之前的城市点
+     clearScene();
+    //清空生成的点和图
+    pair.first.clear();
+    pair.second.clear();
+    // 清空结果路径
+    result_path.clear();
+    // 清除之前的路径（如果有）
+    qDeleteAll(m_pathLines);
+    m_pathLines.clear();
+
+    // 清空UI显示
+    ui->textBrowser_length->clear();
+    ui->textBrowser_time->clear();
+    ui->textBrowser_path->clear();
 }
-*/
+
