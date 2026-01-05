@@ -14,7 +14,7 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QTextBrowser" name="textBrowser__points">
+   <widget class="QTextBrowser" name="textBrowser_points">
     <property name="geometry">
      <rect>
       <x>710</x>
