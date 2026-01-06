@@ -31,11 +31,11 @@ MainWindow::~MainWindow()
 // 兼容高版本Qt的带编号随机无向图生成函数
 QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraphWithId(int cityNum, int maxX = 600, int maxY = 400)
 {
-    QVector<CityInfo> cityList;
-    QVector<QVector<double>> distanceMatrix;  // 先声明，不直接初始化
+    QVector<CityInfo> cityList;  //声明城市坐标点
+    QVector<QVector<double>> distanceMatrix;  // 声明邻接矩阵
 
-    // 1. 校验城市数量（3~50个，避免无效数据）
-    cityNum = qBound(3, cityNum, 50);
+    // 1. 校验城市数量（3~500个，避免无效数据）
+    cityNum = qBound(3, cityNum, 500);
 
     // 2. 随机生成城市（编号+坐标）
     QRandomGenerator* rg = QRandomGenerator::global();
@@ -61,7 +61,7 @@ QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraph
             double dy = cityList[i].pos.y() - cityList[j].pos.y();
             double dist = sqrt(dx*dx + dy*dy);
             distanceMatrix[i][j] = dist;
-            distanceMatrix[j][i] = dist;  // 无向图对称赋值
+            distanceMatrix[j][i] = dist;  // 无向图可以对称赋值
         }
     }
 
@@ -77,12 +77,12 @@ void MainWindow::on_generate_map_clicked(bool checked)
     if(ui->lineEdit_pointnumber->text()!= ""){
         pointnum = ui->lineEdit_pointnumber->text().toInt();
         std::cout << "已使用固定城市数：" << pointnum << std::endl;
-    }
+    }//文本框若指定数量，使用该固定数，否则使用已生成的随机数
     else{
         std::cout << "已使用随机城市数：" << pointnum << std::endl;
     }
 
-    // 生成随机点，并绘制
+    // 生成随机点
     pair = generateRandomUndirectedGraphWithId(pointnum);
 
     // 绘制城市点
@@ -96,7 +96,7 @@ void MainWindow::on_generate_map_clicked(bool checked)
                          .arg(city.pos.x(), 0, 'f', 1)
                          .arg(city.pos.y(), 0, 'f', 1);
     }
-    ui->textBrowser__points->setText(pointsStr);
+    ui->textBrowser_points->setText(pointsStr);
     for(auto i :result_path){
         std::cout<<"id: "<<i.id<<" "<<"Point("<<i.pos.x()<<","<<i.pos.y()<<")"<<std::endl;
     }
@@ -106,7 +106,7 @@ void MainWindow::on_generate_map_clicked(bool checked)
 // 核心函数：绘制带编号的城市点
 void MainWindow::drawCities(const QVector<CityInfo>& cityList)
 {
-    clearScene();  // 绘制前清空之前的内容（支持重新生成）
+    clearScene();  // 绘制前清空之前的内容以便重新生成
 
     // 遍历所有城市，创建节点和编号
     for (const auto& city : cityList) {
@@ -119,13 +119,13 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
 
         // 2. 创建城市编号文本（节点上方，黑色粗体）
         QGraphicsTextItem *label = new QGraphicsTextItem(QString::number(city.id));
-        QFont font("Arial", 10, QFont::Bold);  // 字体：Arial，10号，粗体
+        QFont font("Arial", 9, QFont::Bold);  // 字体：Arial，9号，粗体
         label->setFont(font);
         label->setDefaultTextColor(Qt::black);  // 文本色：黑色
         // 文本位置：节点上方居中（避免遮挡节点）
         label->setPos(
             city.pos.x() - 4,  // 文本 x 偏移（居中）
-            city.pos.y() - 25  // 文本 y 偏移（节点上方 17px）
+            city.pos.y() - 25  // 文本 y 偏移（节点上方 25-8=17 px）
             );
         m_scene->addItem(label);      // 添加到场景
         m_cityLabels.append(label);    // 存入容器（便于后续清空）
@@ -143,7 +143,7 @@ QVector<CityInfo> MainWindow::solveTSPByDP(const QVector<CityInfo>& cities,
     if (n > 20) {
         qDebug() << "警告：城市数量" << n << "过大，DP算法可能运行缓慢！";
         // 可以在这里回退到启发式算法，这里先简单返回第一个城市
-        return QVector<CityInfo>() << cities.first();
+        //return QVector<CityInfo>() << cities.first();
     }
 
     QElapsedTimer timer;
@@ -1026,7 +1026,7 @@ QVector<CityInfo> MainWindow::solveTSPByGeneticAlgorithm(const QVector<CityInfo>
     return result;
 }
 
-// 实现 clearScene，释放所有图形项内存（避免泄漏）
+// 实现 clearScene，释放所有图形项内存
 
 void MainWindow::clearScene()
 {
@@ -1069,7 +1069,7 @@ void MainWindow::drawPath(const QVector<CityInfo>& path)
             );
 
         // 设置线段样式（红色粗线，便于区分）
-        QPen pen(Qt::red, 2, Qt::SolidLine);
+        QPen pen(Qt::red, 3, Qt::SolidLine);
         line->setPen(pen);
 
         // 添加到场景并管理生命周期
@@ -1086,7 +1086,7 @@ void MainWindow::drawPath(const QVector<CityInfo>& path)
 void MainWindow::on_search_button1_clicked(bool checked)
 {
     // 使用DP算法求解最短路径
-    if (pair.first.size() <= 15) {  // 限制城市数量，避免DP算法过慢
+    if (pair.first.size() <= 999) {  // 限制城市数量，避免DP算法过慢
         result_path = solveTSPByDP(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1103,7 +1103,7 @@ void MainWindow::on_search_button1_clicked(bool checked)
 void MainWindow::on_search_button2_clicked(bool checked)
 {
     // 使用蚁群算法求解最短路径
-    if (pair.first.size() <= 55) {  // 限制城市数量
+    if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByACO(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1122,7 +1122,7 @@ void MainWindow::on_search_button2_clicked(bool checked)
 void MainWindow::on_search_button3_clicked(bool checked)
 {
     // 使用Christofides算法求解最短路径
-    if (pair.first.size() <= 45) {  // 限制城市数量
+    if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByChristofides(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1140,7 +1140,7 @@ void MainWindow::on_search_button3_clicked(bool checked)
 void MainWindow::on_search_button4_clicked(bool checked)
 {
     // 使用TabuSearch算法求解最短路径
-    if (pair.first.size() <= 15) {  // 限制城市数量
+    if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByTabuSearch(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1158,7 +1158,7 @@ void MainWindow::on_search_button4_clicked(bool checked)
 void MainWindow::on_search_button5_clicked()
 {
     // 使用SimulatedAnnealing算法求解最短路径
-    if (pair.first.size() <= 15) {  // 限制城市数量
+    if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPBySimulatedAnnealing(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1176,7 +1176,7 @@ void MainWindow::on_search_button5_clicked()
 void MainWindow::on_search_button6_clicked(bool checked)
 {
     // 使用遗传算法求解最短路径
-    if (pair.first.size() <= 15) {  // 限制城市数量
+    if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByGeneticAlgorithm(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1199,7 +1199,7 @@ void MainWindow::on_delete_button_clicked(bool checked)
     pair.second.clear();
     // 清空结果路径
     result_path.clear();
-    // 清除之前的路径（如果有）
+    // 清除之前的路径
     qDeleteAll(m_pathLines);
     m_pathLines.clear();
 
