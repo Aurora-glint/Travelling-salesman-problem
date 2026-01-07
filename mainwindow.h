@@ -19,22 +19,15 @@ public:
 
 private slots:
     void on_generate_map_clicked();
-
     void on_load_dataset_button_clicked();
+    void on_delete_button_clicked();
 
     void on_search_button1_clicked();
-
     void on_search_button2_clicked();
-
     void on_search_button3_clicked();
-
     void on_search_button4_clicked();
-
     void on_search_button5_clicked();
-
     void on_search_button6_clicked();
-
-    void on_delete_button_clicked();
 
 private:
     void updateResults(const TSPResult& result);
@@ -43,6 +36,8 @@ private:
 
     Ui::MainWindow *ui;
     CityGraph m_cityGraph;
+
+    // 直接在UI中使用的CityGraphView
     CityGraphView* m_graphView;
 
     DPSolver m_dpSolver;

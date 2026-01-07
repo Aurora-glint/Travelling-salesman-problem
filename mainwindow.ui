@@ -59,9 +59,6 @@
     <property name="text">
      <string>运行时间：</string>
     </property>
-    <property name="alignment">
-     <set>Qt::AlignmentFlag::AlignCenter</set>
-    </property>
    </widget>
    <widget class="QTextBrowser" name="textBrowser_length">
     <property name="geometry">
@@ -85,9 +82,6 @@
     <property name="text">
      <string>路径总长：</string>
     </property>
-    <property name="alignment">
-     <set>Qt::AlignmentFlag::AlignCenter</set>
-    </property>
    </widget>
    <widget class="QLabel" name="label_4">
     <property name="geometry">
@@ -100,9 +94,6 @@
     </property>
     <property name="text">
      <string>具体路径点：</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignmentFlag::AlignCenter</set>
     </property>
    </widget>
    <widget class="QTextBrowser" name="textBrowser_path">
@@ -138,7 +129,7 @@
      <string>自定义点的个数：</string>
     </property>
    </widget>
-   <widget class="QGraphicsView" name="graphicsView">
+   <widget class="CityGraphView" name="graphicsView">
     <property name="geometry">
      <rect>
       <x>20</x>
@@ -388,6 +379,13 @@
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>CityGraphView</class>
+   <extends>QGraphicsView</extends>
+   <header>citygraphview.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

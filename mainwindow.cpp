@@ -15,30 +15,25 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->setupUi(this);
 
-    // 创建并替换图形视图
-    m_graphView = new CityGraphView(this);
-    ui->graphicsView->setVisible(false);
+    // 直接将ui->graphicsView转换为CityGraphView
+    // 注意：在Qt Designer中需要将QGraphicsView提升为CityGraphView
+    m_graphView = dynamic_cast<CityGraphView*>(ui->graphicsView);
 
-    // 找到graphicsView的父布局并替换
-    QLayout* layout = ui->graphicsView->parentWidget()->layout();
-    if (layout) {
-        int index = layout->indexOf(ui->graphicsView);
-        if (index != -1) {
-            layout->replaceWidget(ui->graphicsView, m_graphView);
+    // 如果转换失败（没有在Qt Designer中提升），则创建新的
+    if (!m_graphView) {
+        qDebug() << "警告：ui->graphicsView不是CityGraphView类型，将重新创建";
+        // 保存原graphicsView的位置和大小
+        QRect geometry = ui->graphicsView->geometry();
+        // 创建新的CityGraphView
+        m_graphView = new CityGraphView(ui->centralwidget);
+        m_graphView->setGeometry(geometry);
+        // 隐藏原graphicsView
+        ui->graphicsView->setVisible(false);
+        // 将新视图添加到布局（如果存在布局）
+        if (ui->centralwidget->layout()) {
+            ui->centralwidget->layout()->addWidget(m_graphView);
         }
     }
-
-    // 连接信号槽
-    connect(ui->generate_map, &QPushButton::clicked, this, &MainWindow::on_generate_map_clicked);
-    connect(ui->load_dataset_button, &QPushButton::clicked, this, &MainWindow::on_load_dataset_button_clicked);
-    connect(ui->delete_button, &QPushButton::clicked, this, &MainWindow::on_delete_button_clicked);
-
-    connect(ui->search_button1, &QPushButton::clicked, this, &MainWindow::on_search_button1_clicked);
-    connect(ui->search_button2, &QPushButton::clicked, this, &MainWindow::on_search_button2_clicked);
-    connect(ui->search_button3, &QPushButton::clicked, this, &MainWindow::on_search_button3_clicked);
-    connect(ui->search_button4, &QPushButton::clicked, this, &MainWindow::on_search_button4_clicked);
-    connect(ui->search_button5, &QPushButton::clicked, this, &MainWindow::on_search_button5_clicked);
-    connect(ui->search_button6, &QPushButton::clicked, this, &MainWindow::on_search_button6_clicked);
 }
 
 MainWindow::~MainWindow() {

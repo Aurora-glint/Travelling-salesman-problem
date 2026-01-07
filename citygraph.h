@@ -15,11 +15,16 @@
 struct CityInfo {
     int id;
     QPointF pos;
+
+    CityInfo() : id(0) {}
+    CityInfo(int id, const QPointF& pos) : id(id), pos(pos) {}
 };
 
 class CityGraph {
 public:
     CityGraph();
+    CityGraph(const CityGraph& other);  // 添加拷贝构造函数
+    CityGraph& operator=(const CityGraph& other);  // 添加赋值运算符
 
     // 生成随机图
     bool generateRandomGraph(int cityNum, int maxX = 800, int maxY = 800);

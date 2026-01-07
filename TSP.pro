@@ -2,21 +2,21 @@ QT += core gui
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 CONFIG += c++17
-CONFIG += console  # 方便调试输出
+CONFIG += console
 
 # 源文件
 SOURCES += \
     main.cpp \
     mainwindow.cpp \
     citygraph.cpp \
-    tspsolver.cpp \
+    tspsolver.cpp \          # 确保这一行存在
     citygraphview.cpp
 
 # 头文件
 HEADERS += \
     mainwindow.h \
     citygraph.h \
-    tspsolver.h \
+    tspsolver.h \            # 确保这一行存在
     citygraphview.h
 
 # UI文件
@@ -34,5 +34,5 @@ MOC_DIR = $$PWD/moc
 RCC_DIR = $$PWD/rcc
 UI_DIR = $$PWD/ui
 
-# 禁用某些警告（可选）
+# 禁用某些警告
 QMAKE_CXXFLAGS += -Wno-unused-parameter

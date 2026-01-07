@@ -2,6 +2,21 @@
 
 CityGraph::CityGraph() {}
 
+// 拷贝构造函数
+CityGraph::CityGraph(const CityGraph& other) {
+    m_cities = other.m_cities;
+    m_distanceMatrix = other.m_distanceMatrix;
+}
+
+// 赋值运算符
+CityGraph& CityGraph::operator=(const CityGraph& other) {
+    if (this != &other) {
+        m_cities = other.m_cities;
+        m_distanceMatrix = other.m_distanceMatrix;
+    }
+    return *this;
+}
+
 bool CityGraph::generateRandomGraph(int cityNum, int maxX, int maxY) {
     clear();
 
