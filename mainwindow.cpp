@@ -4,7 +4,6 @@
 #include "qgraphicsscene.h"
 
 
-
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -13,11 +12,12 @@ MainWindow::MainWindow(QWidget *parent)
     // 初始化绘图场景（绑定 UI 中的 QGraphicsView 控件）
     m_scene = new QGraphicsScene(this);
     // 设置场景范围（与 QGraphicsView 大小一致，避免超出显示）
-    m_scene->setSceneRect(0, 0, 600, 400);  // 适配 600x400 大小的视图
+    m_scene->setSceneRect(0, 0, 855, 855);  // 适配 855x855大小的视图
     ui->graphicsView->setScene(m_scene);    // 绑定场景到视图
     // 禁用滚动条（避免城市点靠近边缘时出现滚动条）
     ui->graphicsView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     ui->graphicsView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    largeCities = false;
 }
 
 MainWindow::~MainWindow()
@@ -29,7 +29,7 @@ MainWindow::~MainWindow()
 // 参数：cityNum-城市数量，maxX/maxY-坐标最大值（适配绘图区域）
 // 返回：pair<城市信息列表（编号+坐标）, 对称距离矩阵>
 // 兼容高版本Qt的带编号随机无向图生成函数
-QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraphWithId(int cityNum, int maxX = 600, int maxY = 400)
+QPair<QVector<CityInfo>, QVector<QVector<double>>> MainWindow::generateRandomUndirectedGraphWithId(int cityNum, int maxX = 800, int maxY = 800)
 {
     QVector<CityInfo> cityList;  //声明城市坐标点
     QVector<QVector<double>> distanceMatrix;  // 声明邻接矩阵
@@ -64,7 +64,7 @@ QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraph
             distanceMatrix[j][i] = dist;  // 无向图可以对称赋值
         }
     }
-
+    largeCities = false;
     return qMakePair(cityList, distanceMatrix);
 }
 
@@ -129,6 +129,21 @@ void MainWindow::drawCities(const QVector<CityInfo>& cityList)
             );
         m_scene->addItem(label);      // 添加到场景
         m_cityLabels.append(label);    // 存入容器（便于后续清空）
+    }
+}
+
+void MainWindow::draw_manyCities(const QVector<CityInfo>& cityList)
+{
+    clearScene();  // 绘制前清空之前的内容以便重新生成
+
+    // 遍历所有城市，创建节点和编号
+    for (const auto& city : cityList) {
+        // 1. 创建城市圆形节点（半径 2px，红色填充，黑色边框）
+        QGraphicsEllipseItem *node = new QGraphicsEllipseItem(city.pos.x() - 2, city.pos.y() - 2, 4, 4);
+        node->setBrush(Qt::red);    // 填充色：红色
+        node->setPen(QPen(Qt::black));     // 边框色：黑色
+        m_scene->addItem(node);      // 添加到场景
+        m_cityNodes.append(node);    // 存入容器（便于后续清空）
     }
 }
 
@@ -1083,6 +1098,41 @@ void MainWindow::drawPath(const QVector<CityInfo>& path)
 }
 
 
+// 绘制最短路径
+void MainWindow::draw_manyPath(const QVector<CityInfo>& path)
+{
+    // 清除之前的路径（如果有）
+    qDeleteAll(m_pathLines);
+    m_pathLines.clear();
+
+    // 路径至少需要2个点才能绘制线段
+    if (path.size() < 2) return;
+
+    // 遍历路径中的连续点，绘制线段
+    for (int i = 0; i < path.size() - 1; ++i) {
+        const CityInfo& from = path[i];
+        const CityInfo& to = path[i + 1];
+
+        // 创建线段（使用城市中心坐标）
+        QGraphicsLineItem* line = new QGraphicsLineItem(
+            from.pos.x(), from.pos.y(),
+            to.pos.x(), to.pos.y()
+            );
+
+        // 设置线段样式（红色粗线，便于区分）
+        QPen pen(Qt::red, 3, Qt::SolidLine);
+        line->setPen(pen);
+
+        // 添加到场景并管理生命周期
+        m_scene->addItem(line);
+        m_pathLines.append(line);
+        // 停顿 ，不阻塞 UI，且当前绘图内容实时显示
+        QEventLoop loop;  // 局部事件循环
+        QTimer::singleShot(10, &loop, &QEventLoop::quit);  // 延时后退出循环
+        loop.exec();  // 执行循环，期间处理 UI 刷新事件
+    }
+}
+
 void MainWindow::on_search_button1_clicked(bool checked)
 {
     // 使用DP算法求解最短路径
@@ -1105,7 +1155,9 @@ void MainWindow::on_search_button2_clicked(bool checked)
     // 使用蚁群算法求解最短路径
     if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByACO(pair.first, pair.second);
-        drawPath(result_path);
+        if(largeCities == false)
+            drawPath(result_path);
+        else draw_manyPath(result_path);
     } else {
         qDebug() << "城市数量过多，跳过蚁群算法计算";
         // 清空结果路径
@@ -1122,9 +1174,11 @@ void MainWindow::on_search_button2_clicked(bool checked)
 void MainWindow::on_search_button3_clicked(bool checked)
 {
     // 使用Christofides算法求解最短路径
-    if (pair.first.size() <= 999) {  // 限制城市数量
+    if (pair.first.size() <= 9999) {  // 限制城市数量
         result_path = solveTSPByChristofides(pair.first, pair.second);
-        drawPath(result_path);
+        if(largeCities == false)
+            drawPath(result_path);
+        else draw_manyPath(result_path);
     } else {
         qDebug() << "城市数量过多，跳过算法计算";
         // 清空结果路径
@@ -1142,7 +1196,9 @@ void MainWindow::on_search_button4_clicked(bool checked)
     // 使用TabuSearch算法求解最短路径
     if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByTabuSearch(pair.first, pair.second);
-        drawPath(result_path);
+        if(largeCities == false)
+            drawPath(result_path);
+        else draw_manyPath(result_path);
     } else {
         qDebug() << "城市数量过多，跳过算法计算";
         // 清空结果路径
@@ -1160,7 +1216,9 @@ void MainWindow::on_search_button5_clicked()
     // 使用SimulatedAnnealing算法求解最短路径
     if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPBySimulatedAnnealing(pair.first, pair.second);
-        drawPath(result_path);
+        if(largeCities == false)
+            drawPath(result_path);
+        else draw_manyPath(result_path);
     } else {
         qDebug() << "城市数量过多，跳过算法计算";
         // 清空结果路径
@@ -1178,7 +1236,9 @@ void MainWindow::on_search_button6_clicked(bool checked)
     // 使用遗传算法求解最短路径
     if (pair.first.size() <= 999) {  // 限制城市数量
         result_path = solveTSPByGeneticAlgorithm(pair.first, pair.second);
-        drawPath(result_path);
+        if(largeCities == false)
+            drawPath(result_path);
+        else draw_manyPath(result_path);
     } else {
         qDebug() << "城市数量过多，跳过算法计算";
         // 清空结果路径
@@ -1207,5 +1267,148 @@ void MainWindow::on_delete_button_clicked(bool checked)
     ui->textBrowser_length->clear();
     ui->textBrowser_time->clear();
     ui->textBrowser_path->clear();
+
+    largeCities = false;
+}
+
+// 从VLSM TSP数据集加载城市并生成距离矩阵
+QPair<QVector<CityInfo>, QVector<QVector<double>>> MainWindow::loadCitiesFromDataset(const QString& filePath)
+{
+    QVector<CityInfo> cityList;
+    QVector<QVector<double>> distanceMatrix;
+
+    // 打开文件
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qDebug() << "❌ 无法打开数据集文件：" << filePath;
+        return qMakePair(cityList, distanceMatrix);
+    }
+
+    QTextStream in(&file);
+    //in.setCodec("UTF-8"); // 适配中文/特殊字符（根据数据集编码调整）
+    bool startReadingCoords = false; // 标记是否到坐标段（兼容标准TSP格式）
+    int autoCityId = 1;              // 无ID时自动分配
+
+    // 逐行解析
+    while (!in.atEnd()) {
+        QString line = in.readLine().trimmed();
+        if (line.isEmpty()) continue;
+
+        // 处理标准TSP文件头部
+        if (line.toUpper() == "NODE_COORD_SECTION") {
+            startReadingCoords = true;
+            continue;
+        }
+        if (line.toUpper() == "EOF") break; // 结束标记
+        if (!startReadingCoords) continue;  // 未到坐标段，跳过
+
+        // 分割坐标（支持空格/制表符分隔）
+        QRegularExpression re("\\s+");  // 匹配一个或多个空格/制表符
+        QStringList parts = line.split(re, Qt::SkipEmptyParts);
+        CityInfo city;
+
+        // 解析格式：1) id x y  2) x y（自动分配id）
+        if (parts.size() >= 3) {
+            city.id = parts[0].toInt();
+            city.pos.setX(parts[1].toDouble());
+            city.pos.setY(parts[2].toDouble());
+            autoCityId = city.id + 1;
+        } else if (parts.size() == 2) {
+            city.id = autoCityId++;
+            city.pos.setX(parts[0].toDouble());
+            city.pos.setY(parts[1].toDouble());
+        } else {
+            qDebug() << "⚠️ 无效行格式：" << line;
+            continue;
+        }
+        cityList.append(city);
+    }
+    file.close();
+
+    // 空数据校验
+    if (cityList.isEmpty()) {
+        qDebug() << "❌ 数据集无有效城市信息";
+        return qMakePair(cityList, distanceMatrix);
+    }
+
+    // ========== 坐标缩放：适配绘图区域 ==========
+    double minX = std::numeric_limits<double>::max();
+    double maxX = std::numeric_limits<double>::lowest();
+    double minY = std::numeric_limits<double>::max();
+    double maxY = std::numeric_limits<double>::lowest();
+
+    // 找原始坐标极值
+    for (const auto& city : cityList) {
+        minX = qMin(minX, city.pos.x());
+        maxX = qMax(maxX, city.pos.x());
+        minY = qMin(minY, city.pos.y());
+        maxY = qMax(maxY, city.pos.y());
+    }
+
+    // 避免除零（所有点坐标相同时）
+    double rangeX = qMax(maxX - minX, 1.0);
+    double rangeY = qMax(maxY - minY, 1.0);
+
+    // 缩放至 50~850 (X轴)、50~850 (Y轴)（避开视图边缘）
+    double scaleX = 800.0 / rangeX; // 550-50=500
+    double scaleY = 800.0 / rangeY; // 350-50=300
+
+    for (auto& city : cityList) {
+        double scaledX = 50 + (city.pos.x() - minX) * scaleX;
+        double scaledY = 50 + (city.pos.y() - minY) * scaleY;
+        city.pos.setX(scaledX);
+        city.pos.setY(scaledY);
+    }
+
+    // ========== 生成距离矩阵 ==========
+    int n = cityList.size();
+    distanceMatrix.resize(n);
+    for (int i = 0; i < n; ++i) {
+        distanceMatrix[i].resize(n);
+        for (int j = 0; j < n; ++j) {
+            if (i == j) {
+                distanceMatrix[i][j] = 0.0;
+            } else {
+                double dx = cityList[i].pos.x() - cityList[j].pos.x();
+                double dy = cityList[i].pos.y() - cityList[j].pos.y();
+                distanceMatrix[i][j] = sqrt(dx*dx + dy*dy);
+            }
+        }
+    }
+    largeCities = true;
+    qDebug() << "✅ 成功加载数据集：" << cityList.size() << "个城市";
+    return qMakePair(cityList, distanceMatrix);
+}
+
+// 加载数据集按钮的槽函数
+void MainWindow::on_load_dataset_button_clicked(bool checked)
+{
+    // 打开文件选择对话框（默认路径指向vlsi_tsp）
+    QString filePath = QFileDialog::getOpenFileName(
+        this,
+        tr("选择TSP数据集文件"),
+        "D:/Pull_github/Travelling-salesman-problem/vlsi_tsp", // 数据集根目录
+        tr("TSP文件 (*.tsp *.txt);;所有文件 (*.*)")
+        );
+
+    if (filePath.isEmpty()) {
+        qDebug() << "ℹ️ 未选择数据集文件";
+        return;
+    }
+
+    // 加载数据集并更新全局pair
+    pair = loadCitiesFromDataset(filePath);
+    if (pair.first.isEmpty()) return;
+
+    // 绘制城市 + 更新文本显示
+    draw_manyCities(pair.first);
+    QString pointsStr;
+    for (const auto& city : pair.first) {
+        pointsStr += QString("城市%1: (%2, %3)\n")
+                         .arg(city.id)
+                         .arg(city.pos.x(), 0, 'f', 1)
+                         .arg(city.pos.y(), 0, 'f', 1);
+    }
+    ui->textBrowser_points->setText(pointsStr);
 }
 

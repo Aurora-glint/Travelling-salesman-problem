@@ -17,6 +17,11 @@
 #include <cstdlib>
 #include <ctime>
 #include <map>
+#include <QFile>
+#include <QTextStream>
+#include <QFileDialog>
+#include <QRegularExpression>
+
 // 结构体：绑定城市编号与坐标（编号从1开始）
 struct CityInfo {
     int id;         // 城市编号（1,2,3,...）
@@ -36,11 +41,26 @@ class MainWindow : public QMainWindow
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
-    QGraphicsScene* m_scene;
-    void drawCities(const QVector<CityInfo>& cityList);//绘制城市点
-    void clearScene();
+
     QPair<QVector<CityInfo>, QVector<QVector<double>>> pair;//生成的点和图
     QVector<CityInfo> result_path;//最终路径
+    QGraphicsScene* m_scene;
+    void drawCities(const QVector<CityInfo>& cityList);//绘制城市点
+    void draw_manyCities(const QVector<CityInfo>& cityList);//绘制大量城市
+    void clearScene();
+    bool largeCities;
+    QPair<QVector<CityInfo>, QVector<QVector<double>>> generateRandomUndirectedGraphWithId(
+        int cityNum, int maxX, int maxY);
+    QVector<QGraphicsEllipseItem*> m_cityNodes;  // 管理城市节点生命周期
+    QVector<QGraphicsTextItem*> m_cityLabels;    // 管理编号文本生命周期
+    QVector<QGraphicsLineItem*> m_pathLines;  // 管理路径线段生命周期
+    void drawPath(const QVector<CityInfo>& path);  // 绘制路径
+    void draw_manyPath(const QVector<CityInfo>& path);//大量路径绘制(快速)
+
+    QPair<QVector<CityInfo>, QVector<QVector<double>>> loadCitiesFromDataset(const QString& filePath);
+    //从数据集加载城市（返回城市列表 + 距离矩阵）
+
+
     QVector<CityInfo> solveTSPByDP(const QVector<CityInfo>& cities,
                                       const QVector<QVector<double>>& distMatrix);
      // 蚁群算法
@@ -62,10 +82,7 @@ public:
         // 遗传算法
         QVector<CityInfo> solveTSPByGeneticAlgorithm(const QVector<CityInfo>& cities,
                                                      const QVector<QVector<double>>& distMatrix);
-    QVector<QGraphicsEllipseItem*> m_cityNodes;  // 管理城市节点生命周期
-    QVector<QGraphicsTextItem*> m_cityLabels;    // 管理编号文本生命周期
-    QVector<QGraphicsLineItem*> m_pathLines;  // 管理路径线段生命周期
-    void drawPath(const QVector<CityInfo>& path);  // 绘制路径
+
 private slots:
     void on_generate_map_clicked(bool checked);
 
@@ -84,6 +101,8 @@ private slots:
     //void on_search_button7_clicked(bool checked);
 
     void on_delete_button_clicked(bool checked);
+
+    void on_load_dataset_button_clicked(bool checked);
 
 private:
     Ui::MainWindow *ui;
