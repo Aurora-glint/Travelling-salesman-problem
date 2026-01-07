@@ -1304,7 +1304,7 @@ QPair<QVector<CityInfo>, QVector<QVector<double>>> MainWindow::loadCitiesFromDat
 
         // 分割坐标（支持空格/制表符分隔）
         QRegularExpression re("\\s+");  // 匹配一个或多个空格/制表符
-        QStringList parts = line.split(re, Qt::SkipEmptyParts);
+        QStringList parts = line.split(re, QString::SkipEmptyParts);
         CityInfo city;
 
         // 解析格式：1) id x y  2) x y（自动分配id）

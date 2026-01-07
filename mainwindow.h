@@ -13,6 +13,7 @@
 #include <QMap>
 #include <QDebug>
 #include <QTimer>
+#include <QString>
 #include <QElapsedTimer>
 #include <cstdlib>
 #include <ctime>
