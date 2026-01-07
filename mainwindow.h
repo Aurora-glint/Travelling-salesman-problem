@@ -21,6 +21,7 @@
 #include <QTextStream>
 #include <QFileDialog>
 #include <QRegularExpression>
+#include <QString>
 
 // 结构体：绑定城市编号与坐标（编号从1开始）
 struct CityInfo {

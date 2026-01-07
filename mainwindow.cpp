@@ -1136,7 +1136,7 @@ void MainWindow::draw_manyPath(const QVector<CityInfo>& path)
 void MainWindow::on_search_button1_clicked(bool checked)
 {
     // 使用DP算法求解最短路径
-    if (pair.first.size() <= 999) {  // 限制城市数量，避免DP算法过慢
+    if (pair.first.size() <= 21) {  // 限制城市数量，避免DP算法过慢
         result_path = solveTSPByDP(pair.first, pair.second);
         drawPath(result_path);
     } else {
@@ -1153,7 +1153,7 @@ void MainWindow::on_search_button1_clicked(bool checked)
 void MainWindow::on_search_button2_clicked(bool checked)
 {
     // 使用蚁群算法求解最短路径
-    if (pair.first.size() <= 999) {  // 限制城市数量
+    if (pair.first.size() <= 700) {  // 限制城市数量
         result_path = solveTSPByACO(pair.first, pair.second);
         if(largeCities == false)
             drawPath(result_path);
@@ -1194,7 +1194,7 @@ void MainWindow::on_search_button3_clicked(bool checked)
 void MainWindow::on_search_button4_clicked(bool checked)
 {
     // 使用TabuSearch算法求解最短路径
-    if (pair.first.size() <= 999) {  // 限制城市数量
+    if (pair.first.size() <= 600) {  // 限制城市数量
         result_path = solveTSPByTabuSearch(pair.first, pair.second);
         if(largeCities == false)
             drawPath(result_path);
@@ -1214,7 +1214,7 @@ void MainWindow::on_search_button4_clicked(bool checked)
 void MainWindow::on_search_button5_clicked()
 {
     // 使用SimulatedAnnealing算法求解最短路径
-    if (pair.first.size() <= 999) {  // 限制城市数量
+    if (pair.first.size() <= 7000) {  // 限制城市数量
         result_path = solveTSPBySimulatedAnnealing(pair.first, pair.second);
         if(largeCities == false)
             drawPath(result_path);
@@ -1234,7 +1234,7 @@ void MainWindow::on_search_button5_clicked()
 void MainWindow::on_search_button6_clicked(bool checked)
 {
     // 使用遗传算法求解最短路径
-    if (pair.first.size() <= 999) {  // 限制城市数量
+    if (pair.first.size() <= 600) {  // 限制城市数量
         result_path = solveTSPByGeneticAlgorithm(pair.first, pair.second);
         if(largeCities == false)
             drawPath(result_path);
