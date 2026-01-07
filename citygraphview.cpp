@@ -1,0 +1,99 @@
+#include "citygraphview.h"
+
+CityGraphView::CityGraphView(QWidget *parent)
+    : QGraphicsView(parent)
+    , m_scene(new QGraphicsScene(this))
+    , m_largeCitiesMode(false) {
+
+    setScene(m_scene);
+    setSceneRect(0, 0, 855, 855);
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+}
+
+CityGraphView::~CityGraphView() {
+    clear();
+}
+
+void CityGraphView::setCityGraph(const CityGraph& graph) {
+    clear();
+    m_graph = graph;
+}
+
+void CityGraphView::clear() {
+    clearCities();
+    clearPath();
+    m_scene->clear();
+}
+
+void CityGraphView::clearCities() {
+    qDeleteAll(m_cityNodes);
+    qDeleteAll(m_cityLabels);
+    m_cityNodes.clear();
+    m_cityLabels.clear();
+}
+
+void CityGraphView::clearPath() {
+    qDeleteAll(m_pathLines);
+    m_pathLines.clear();
+}
+
+void CityGraphView::drawCities(bool showLabels) {
+    clearCities();
+
+    const auto& cities = m_graph.cities();
+
+    for (const auto& city : cities) {
+        // 创建城市节点
+        int radius = m_largeCitiesMode ? 2 : 8;
+        QColor color = m_largeCitiesMode ? Qt::red : Qt::blue;
+
+        QGraphicsEllipseItem *node = new QGraphicsEllipseItem(
+            city.pos.x() - radius, city.pos.y() - radius,
+            radius * 2, radius * 2);
+
+        node->setBrush(color);
+        node->setPen(QPen(Qt::black));
+        m_scene->addItem(node);
+        m_cityNodes.append(node);
+
+        // 创建编号标签
+        if (showLabels && !m_largeCitiesMode) {
+            QGraphicsTextItem *label = new QGraphicsTextItem(QString::number(city.id));
+            QFont font("Arial", 9, QFont::Bold);
+            label->setFont(font);
+            label->setDefaultTextColor(Qt::black);
+            label->setPos(city.pos.x() - 4, city.pos.y() - 25);
+            m_scene->addItem(label);
+            m_cityLabels.append(label);
+        }
+    }
+}
+
+void CityGraphView::drawPath(const QVector<CityInfo>& path, int delayMs) {
+    clearPath();
+
+    if (path.size() < 2) return;
+
+    for (int i = 0; i < path.size() - 1; ++i) {
+        const CityInfo& from = path[i];
+        const CityInfo& to = path[i + 1];
+
+        QGraphicsLineItem* line = new QGraphicsLineItem(
+            from.pos.x(), from.pos.y(),
+            to.pos.x(), to.pos.y());
+
+        QPen pen(Qt::red, 3, Qt::SolidLine);
+        line->setPen(pen);
+
+        m_scene->addItem(line);
+        m_pathLines.append(line);
+
+        // 动画效果
+        if (delayMs > 0) {
+            QEventLoop loop;
+            QTimer::singleShot(delayMs, &loop, &QEventLoop::quit);
+            loop.exec();
+        }
+    }
+}
