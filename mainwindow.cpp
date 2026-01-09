@@ -21,7 +21,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     // 如果转换失败（没有在Qt Designer中提升），则创建新的
     if (!m_graphView) {
-        qDebug() << "警告：ui->graphicsView不是CityGraphView类型，将重新创建";
+        //qDebug() << "警告：ui->graphicsView不是CityGraphView类型，将重新创建";
         // 保存原graphicsView的位置和大小
         QRect geometry = ui->graphicsView->geometry();
         // 创建新的CityGraphView
@@ -97,7 +97,8 @@ void MainWindow::on_search_button1_clicked() {
 
     TSPResult result = m_dpSolver.solve(m_cityGraph);
     if (result.isValid()) {
-        updateResults(result);
+        updateResults(result);//更新算法结果
+        //绘制路径
         m_graphView->drawPath(result.path, m_graphView->largeCitiesMode() ? 10 : 200);
     } else {
         showError(result.errorMessage);
@@ -179,6 +180,7 @@ void MainWindow::on_search_button6_clicked() {
     }
 }
 
+//将结果result更新到ui上
 void MainWindow::updateResults(const TSPResult& result) {
     ui->textBrowser_length->setText(QString::number(result.length, 'f', 2));
     ui->textBrowser_time->setText(QString::number(result.timeMs) + " ms");

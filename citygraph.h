@@ -12,6 +12,7 @@
 #include <QTextStream>
 #include <QRegularExpression>
 
+//城市对象
 struct CityInfo {
     int id;
     QPointF pos;

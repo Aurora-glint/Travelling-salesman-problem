@@ -17,6 +17,7 @@ CityGraph& CityGraph::operator=(const CityGraph& other) {
     return *this;
 }
 
+//参数：城市数
 bool CityGraph::generateRandomGraph(int cityNum, int maxX, int maxY) {
     clear();
 
@@ -30,7 +31,7 @@ bool CityGraph::generateRandomGraph(int cityNum, int maxX, int maxY) {
     for (int i = 0; i < cityNum; ++i) {
         CityInfo city;
         city.id = i + 1;
-        city.pos.setX(rg->bounded(50, maxX - 50));
+        city.pos.setX(rg->bounded(50, maxX - 50));//将生成的随机数化归到50.max-50的范围内，设置成城市坐标
         city.pos.setY(rg->bounded(50, maxY - 50));
         m_cities.append(city);
     }
@@ -51,7 +52,7 @@ bool CityGraph::loadFromFile(const QString& filePath) {
     QTextStream in(&file);
     bool startReadingCoords = false;
     int autoCityId = 1;
-
+    //已打开数据集文件
     while (!in.atEnd()) {
         QString line = in.readLine().trimmed();
         if (line.isEmpty()) continue;
@@ -59,12 +60,12 @@ bool CityGraph::loadFromFile(const QString& filePath) {
         if (line.toUpper() == "NODE_COORD_SECTION") {
             startReadingCoords = true;
             continue;
-        }
-        if (line.toUpper() == "EOF") break;
-        if (!startReadingCoords) continue;
+        }//到达数据部分
+        if (line.toUpper() == "EOF") break;//到达结尾
+        if (!startReadingCoords) continue;//未到达数据部分继续遍历
 
         QRegularExpression re("\\s+");
-        QStringList parts = line.split(re, QString::SkipEmptyParts);
+        QStringList parts = line.split(re, Qt::SkipEmptyParts);//每一个part是一行切分过的字符串
         CityInfo city;
 
         if (parts.size() >= 3) {
@@ -101,22 +102,24 @@ bool CityGraph::loadFromFile(const QString& filePath) {
         maxX = qMax(maxX, city.pos.x());
         minY = qMin(minY, city.pos.y());
         maxY = qMax(maxY, city.pos.y());
-    }
+    }//找出给出坐标的最大值最小值
 
     double rangeX = qMax(maxX - minX, 1.0);
     double rangeY = qMax(maxY - minY, 1.0);
-
+    //找出x、y宽度
     double scaleX = 800.0 / rangeX;
     double scaleY = 800.0 / rangeY;
+    double unifiedScale = qMin(scaleX, scaleY); // 统一缩放因子，选择较小的缩放因子，以保证等比例缩放
 
+    //获得比例系数
     for (auto& city : m_cities) {
-        double scaledX = 50 + (city.pos.x() - minX) * scaleX;
-        double scaledY = 50 + (city.pos.y() - minY) * scaleY;
+        double scaledX = 50 + (city.pos.x() - minX) * unifiedScale;//预留50像素防止绘制到边缘
+        double scaledY = 50 + (city.pos.y() - minY) * unifiedScale;
         city.pos.setX(scaledX);
         city.pos.setY(scaledY);
     }
 
-    calculateDistanceMatrix();
+    calculateDistanceMatrix();//计算邻接矩阵
     return true;
 }
 

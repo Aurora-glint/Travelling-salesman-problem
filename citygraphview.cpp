@@ -51,7 +51,7 @@ void CityGraphView::drawCities(bool showLabels) {
         QGraphicsEllipseItem *node = new QGraphicsEllipseItem(
             city.pos.x() - radius, city.pos.y() - radius,
             radius * 2, radius * 2);
-
+        //以城市点为中心，对应模式下半径，绘制圆形
         node->setBrush(color);
         node->setPen(QPen(Qt::black));
         m_scene->addItem(node);
@@ -78,7 +78,7 @@ void CityGraphView::drawPath(const QVector<CityInfo>& path, int delayMs) {
     for (int i = 0; i < path.size() - 1; ++i) {
         const CityInfo& from = path[i];
         const CityInfo& to = path[i + 1];
-
+        //线段对象
         QGraphicsLineItem* line = new QGraphicsLineItem(
             from.pos.x(), from.pos.y(),
             to.pos.x(), to.pos.y());
@@ -91,9 +91,9 @@ void CityGraphView::drawPath(const QVector<CityInfo>& path, int delayMs) {
 
         // 动画效果
         if (delayMs > 0) {
-            QEventLoop loop;
-            QTimer::singleShot(delayMs, &loop, &QEventLoop::quit);
-            loop.exec();
+            QEventLoop loop;//局部事件循环对象
+            QTimer::singleShot(delayMs, &loop, &QEventLoop::quit);//一次性定时器
+            loop.exec();//启动局部事件循环
         }
     }
 }
