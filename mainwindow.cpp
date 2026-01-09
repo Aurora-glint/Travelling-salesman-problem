@@ -16,7 +16,7 @@ MainWindow::MainWindow(QWidget *parent)
     ui->setupUi(this);
 
     // 直接将ui->graphicsView转换为CityGraphView
-    // 注意：在Qt Designer中需要将QGraphicsView提升为CityGraphView
+    // 在Qt Designer中需要将QGraphicsView提升为CityGraphView
     m_graphView = dynamic_cast<CityGraphView*>(ui->graphicsView);
 
     // 如果转换失败（没有在Qt Designer中提升），则创建新的

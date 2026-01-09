@@ -54,8 +54,8 @@ void CityGraphView::drawCities(bool showLabels) {
         //以城市点为中心，对应模式下半径，绘制圆形
         node->setBrush(color);
         node->setPen(QPen(Qt::black));
-        m_scene->addItem(node);
-        m_cityNodes.append(node);
+        m_scene->addItem(node);//将圆点加入场景
+        m_cityNodes.append(node);//将圆点加入数组管理
 
         // 创建编号标签
         if (showLabels && !m_largeCitiesMode) {
@@ -64,8 +64,8 @@ void CityGraphView::drawCities(bool showLabels) {
             label->setFont(font);
             label->setDefaultTextColor(Qt::black);
             label->setPos(city.pos.x() - 4, city.pos.y() - 25);
-            m_scene->addItem(label);
-            m_cityLabels.append(label);
+            m_scene->addItem(label);//将标签加入场景
+            m_cityLabels.append(label);//将标签加入数组管理
         }
     }
 }
@@ -86,8 +86,8 @@ void CityGraphView::drawPath(const QVector<CityInfo>& path, int delayMs) {
         QPen pen(Qt::red, 3, Qt::SolidLine);
         line->setPen(pen);
 
-        m_scene->addItem(line);
-        m_pathLines.append(line);
+        m_scene->addItem(line);//将线段加入场景
+        m_pathLines.append(line);//将线段加入数组管理
 
         // 动画效果
         if (delayMs > 0) {
